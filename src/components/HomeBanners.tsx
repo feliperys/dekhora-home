@@ -25,15 +25,23 @@ export default function HomeBanners({ lang }: HomeBannersProps) {
     "/images/dekhora/clean-guepsa-wide.jpg",
   ];
 
-  // Subtle ambient crossfade on the hero slide (simulating the reference ambient interior reel)
+  // Subtle ambient crossfade on the hero slide (properly cleaned up on unmount)
   useEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReducedMotion) return;
+
+    let intervalId: ReturnType<typeof setInterval> | null = null;
     const startDelay = setTimeout(() => {
-      const timer = setInterval(() => {
+      intervalId = setInterval(() => {
         setHeroSlideIndex((prev) => (prev + 1) % heroImages.length);
       }, 6500);
-      return () => clearInterval(timer);
     }, 2500);
-    return () => clearTimeout(startDelay);
+    return () => {
+      clearTimeout(startDelay);
+      if (intervalId) clearInterval(intervalId);
+    };
   }, [heroImages.length]);
 
   // Parallax scroll effect matching dsgninterior.se [data-scroll-parallax="60%"] and [data-scroll-parallax="-60"]
@@ -136,6 +144,12 @@ export default function HomeBanners({ lang }: HomeBannersProps) {
   };
 
   const totalSlides = 1 + PROJECTS.length + 1;
+  const isEs = lang === "es";
+  const slideLabels = [
+    isEs ? "Inicio" : "Home",
+    ...PROJECTS.map((p) => p.cityTitle),
+    isEs ? "Contacto" : "Contact",
+  ];
 
   // Keyboard ArrowDown / ArrowUp navigation between full-screen banners (verified in n0() of app.js)
   useEffect(() => {
@@ -158,7 +172,7 @@ export default function HomeBanners({ lang }: HomeBannersProps) {
     <div className="homepage page-home">
       <Header lang={lang} transparent />
 
-      <main>
+      <main id="main-content">
         <div className="home-banners" ref={containerRef}>
           <div className="home-banners-wrapper">
           {/* Slide 0: Studio Hero Banner */}
@@ -227,7 +241,12 @@ export default function HomeBanners({ lang }: HomeBannersProps) {
               </div>
 
               <h2 className="banner-title" data-scroll-parallax="100%">
-                <span data-scroll-parallax="-60">{project.cityTitle}</span>
+                <span data-scroll-parallax="-60">
+                  {project.cityTitle}
+                  <small className="banner-explore-cue">
+                    {isEs ? "Ver obras" : "View works"}
+                  </small>
+                </span>
               </h2>
               <p className="sr">
                 {project.presentation[lang as "en" | "es"] ||
@@ -292,21 +311,23 @@ export default function HomeBanners({ lang }: HomeBannersProps) {
           </section>
         </div>
 
-          {/* Portrait / Mobile Pagination Bullets */}
-          <div
+          {/* Architectural Section Rail Pagination */}
+          <nav
             className={`banners-pagination${pastBanners ? " is-hidden" : ""}`}
-            aria-label="Section navigation"
+            aria-label={isEs ? "Navegación de secciones" : "Section navigation"}
           >
-            {Array.from({ length: totalSlides }).map((_, idx) => (
+            {slideLabels.map((label, idx) => (
               <button
-                key={idx}
+                key={label}
                 type="button"
                 className={`pagination-bullet${activeIndex === idx ? " active" : ""}`}
-                aria-label={`Go to section ${idx + 1}`}
+                aria-label={label}
+                aria-current={activeIndex === idx ? "true" : undefined}
+                data-label={label}
                 onClick={() => scrollToBanner(idx)}
               />
             ))}
-          </div>
+          </nav>
         </div>
 
         {/* Cartier-style Instagram Community Section positioned right before the footer */}
@@ -337,7 +358,24 @@ export default function HomeBanners({ lang }: HomeBannersProps) {
             </a>
           </li>
           <li className="scroll">
-            <span>{dict.home.scrollToExplore}</span>
+            <button
+              type="button"
+              className="scroll-explore-btn"
+              tabIndex={pastBanners ? -1 : undefined}
+              onClick={() =>
+                scrollToBanner(
+                  activeIndex < totalSlides - 1 ? activeIndex + 1 : 0
+                )
+              }
+            >
+              <span>
+                {activeIndex < totalSlides - 1
+                  ? dict.home.scrollToExplore
+                  : isEs
+                  ? "Volver al inicio"
+                  : "Back to top"}
+              </span>
+            </button>
           </li>
         </ul>
       </aside>

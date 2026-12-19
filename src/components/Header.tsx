@@ -95,6 +95,9 @@ export default function Header({
         menuOpen ? " open" : ""
       }`}
     >
+      <a href="#main-content" className="skip-link">
+        {lang === "es" ? "Ir al contenido principal" : "Skip to main content"}
+      </a>
       <div className="header-logo">
         <Link
           href={`/${lang}`}
@@ -145,6 +148,7 @@ export default function Header({
             <Link
               href={`/${lang}/projects`}
               className={isActive("projects") ? "active" : undefined}
+              aria-current={isActive("projects") ? "page" : undefined}
               onClick={() => setMenuOpen(false)}
             >
               <span>{dict.nav.projects}</span>
@@ -154,6 +158,7 @@ export default function Header({
             <Link
               href={`/${lang}/dsgn-archive`}
               className={isActive("dsgn-archive") ? "active" : undefined}
+              aria-current={isActive("dsgn-archive") ? "page" : undefined}
               onClick={() => setMenuOpen(false)}
             >
               <span>{dict.nav.archive}</span>
@@ -163,6 +168,7 @@ export default function Header({
             <Link
               href={`/${lang}/office`}
               className={isActive("office") ? "active" : undefined}
+              aria-current={isActive("office") ? "page" : undefined}
               onClick={() => setMenuOpen(false)}
             >
               <span>{dict.nav.office}</span>
@@ -172,6 +178,7 @@ export default function Header({
             <Link
               href={`/${lang}/contact`}
               className={isActive("contact") ? "active" : undefined}
+              aria-current={isActive("contact") ? "page" : undefined}
               onClick={() => setMenuOpen(false)}
             >
               <span>{dict.nav.contact}</span>

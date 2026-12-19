@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import DuotoneImage from "@/components/DuotoneImage";
 import { PROJECTS } from "@/data/projects";
+import { getCityWorks } from "@/data/works";
 import { getDictionary, SUPPORTED_LOCALES } from "@/data/translations";
 
 export function generateStaticParams() {
@@ -67,26 +68,42 @@ export default async function ProjectsIndexPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Header lang={lang} />
-      <main>
+      <main id="main-content">
         <h1 className="sr">{dict.nav.projects}</h1>
         <ul className="works-grid">
-          {PROJECTS.map((project, idx) => (
-            <li key={project.slug}>
-              <Link
-                href={`/${lang}/projects/${project.slug}`}
-                className="work-link"
-              >
-                <DuotoneImage
-                  src={project.coverImage}
-                  alt={`${project.cityTitle} — ${project.fullTitle}`}
-                  ratio="3 / 4"
-                  focus={project.coverFocus || "center"}
-                  priority={idx < 3}
-                />
-                <h2 className="work-title">{project.cityTitle}</h2>
-              </Link>
-            </li>
-          ))}
+          {PROJECTS.map((project, idx) => {
+            const workCount = getCityWorks(project.slug).length;
+            const workLabel =
+              lang === "es"
+                ? workCount === 1
+                  ? "1 obra"
+                  : `${workCount} obras`
+                : workCount === 1
+                ? "1 work"
+                : `${workCount} works`;
+            return (
+              <li key={project.slug}>
+                <Link
+                  href={`/${lang}/projects/${project.slug}`}
+                  className="work-link"
+                >
+                  <DuotoneImage
+                    src={project.coverImage}
+                    alt={`${project.cityTitle} — ${project.fullTitle}`}
+                    ratio="3 / 4"
+                    focus={project.coverFocus || "center"}
+                    priority={idx < 3}
+                  />
+                  <div className="work-title-row">
+                    <h2 className="work-title">{project.cityTitle}</h2>
+                    {workCount > 0 && (
+                      <span className="work-count">{workLabel}</span>
+                    )}
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </main>
       <Footer lang={lang} />

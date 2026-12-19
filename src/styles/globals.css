@@ -306,7 +306,9 @@ main {
   right: 0;
   height: var(--header-height);
   z-index: -1;
-  background: linear-gradient(currentColor, currentColor) center bottom / calc(100% - var(--pad) * 2) 1px no-repeat var(--color-bg);
+  background: linear-gradient(rgba(89, 64, 55, 0.16), rgba(89, 64, 55, 0.16)) center bottom / calc(100% - var(--pad) * 2) 1px no-repeat rgba(246, 245, 244, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   transition: transform 0.3s var(--expo-out);
 }
 
@@ -568,18 +570,23 @@ header.banner {
   will-change: transform;
 }
 
-/* Portrait / Mobile Banner Pagination */
+/* Architectural Vertical Section Rail Pagination */
 .banners-pagination {
   position: fixed;
   right: var(--pad);
-  bottom: calc(var(--pad) + 3.5px);
-  width: 8px;
-  height: 2.25rem;
+  top: 50%;
+  transform: translateY(-50%);
   z-index: 50;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: flex-end;
+  gap: 10px;
+  transition: opacity 0.35s var(--ease-in-out);
+}
+
+.banners-pagination.is-hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Hide Next.js dev indicator portal in development for pixel-exact reference audit */
@@ -588,21 +595,65 @@ nextjs-portal {
 }
 
 .pagination-bullet {
+  position: relative;
   display: block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
   background: var(--color-bg);
   flex-shrink: 0;
-  opacity: 0.4;
-  transform: scale(0.75);
-  transition: all 0.3s var(--ease-in-out);
+  opacity: 0.45;
+  box-shadow: 0 1px 4px rgba(43, 30, 24, 0.35);
+  transition:
+    height 0.35s var(--expo-out),
+    opacity 0.25s ease,
+    background-color 0.25s ease;
   cursor: pointer;
 }
 
+.pagination-bullet::after {
+  content: "";
+  position: absolute;
+  inset: -6px -10px;
+}
+
+.pagination-bullet:hover {
+  opacity: 0.85;
+}
+
 .pagination-bullet.active {
+  height: 24px;
   opacity: 1;
-  transform: scale(1);
+}
+
+@media (hover: hover) and (min-width: 56em) {
+  .pagination-bullet::before {
+    content: attr(data-label);
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%) translateX(6px);
+    padding: 0.24rem 0.6rem;
+    border-radius: 6px;
+    background: rgba(43, 30, 24, 0.82);
+    backdrop-filter: blur(8px);
+    color: var(--color-bg);
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.22s ease,
+      transform 0.28s var(--expo-out);
+  }
+
+  .pagination-bullet:hover::before,
+  .pagination-bullet:focus-visible::before {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
 }
 
 /* Media & Duotone System */
@@ -4042,4 +4093,318 @@ body.archive3d-modal-open {
   text-decoration: underline;
   text-underline-offset: 2px;
   font-weight: 600;
+}
+
+/* ==========================================================================
+   UX & UI Architectural Polish
+   ========================================================================== */
+
+/* Keyboard Skip Link */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 200;
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px;
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-size: 0.85rem;
+  font-weight: 500;
+  transform: translateY(-160%);
+  transition: transform 0.25s var(--expo-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* Subtle top/bottom edge scrims on full-bleed banners for reliable header & floating bar contrast */
+.homepage .banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(43, 30, 24, 0.34) 0%, rgba(43, 30, 24, 0) 22%),
+    linear-gradient(to top, rgba(43, 30, 24, 0.38) 0%, rgba(43, 30, 24, 0) 24%);
+}
+
+/* Subtle hover explore cue beneath homepage city titles */
+.banner-explore-cue {
+  display: block;
+  margin-top: 0.9rem;
+  font-size: clamp(0.88rem, 0.8rem + 0.25vw, 1.02rem);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.45s var(--expo-out);
+}
+
+a.banner:hover .banner-explore-cue,
+a.banner:focus-visible .banner-explore-cue {
+  opacity: 0.88;
+  transform: translateY(0);
+}
+
+/* Interactive floating bottom scroll button */
+.scroll-explore-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  transition: opacity 0.2s ease, transform 0.25s var(--expo-out);
+}
+
+.scroll-explore-btn:hover {
+  opacity: 0.78;
+  transform: translateY(2px);
+}
+
+/* Projects Index City Title + Work Count Row */
+.work-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.work-count {
+  font-size: 0.88rem;
+  font-weight: 400;
+  opacity: 0.56;
+  white-space: nowrap;
+}
+
+/* Project Detail Gallery Zoom Trigger & Architectural Lightbox */
+.gallery-zoom-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  cursor: zoom-in;
+  text-align: left;
+}
+
+.gallery-zoom-hint {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.9rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(246, 245, 244, 0.9);
+  color: var(--color-text);
+  font-size: 1.2rem;
+  line-height: 1;
+  display: grid;
+  place-content: center;
+  opacity: 0;
+  transform: scale(0.88);
+  transition:
+    opacity 0.25s ease,
+    transform 0.3s var(--expo-out);
+  pointer-events: none;
+}
+
+.gallery-zoom-trigger:hover .gallery-zoom-hint,
+.gallery-zoom-trigger:focus-visible .gallery-zoom-hint {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.gallery-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(34, 24, 19, 0.94);
+  backdrop-filter: blur(10px);
+  display: grid;
+  place-items: center;
+  padding: var(--pad);
+  animation: lightboxFadeIn 0.22s ease-out;
+}
+
+@keyframes lightboxFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.gallery-lightbox-inner {
+  width: min(1240px, 100%);
+  height: 100%;
+  max-height: calc(100svh - var(--pad) * 2);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1rem;
+  color: var(--color-bg);
+}
+
+.gallery-lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+.gallery-lightbox-counter {
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+
+.gallery-lightbox-close {
+  cursor: pointer;
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 245, 244, 0.28);
+  color: var(--color-bg);
+  font-size: 0.85rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.gallery-lightbox-close:hover {
+  background: rgba(246, 245, 244, 0.14);
+  border-color: rgba(246, 245, 244, 0.55);
+}
+
+.gallery-lightbox-stage {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+
+.gallery-lightbox-img {
+  max-width: 100%;
+  max-height: calc(100svh - 11rem);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
+}
+
+.gallery-lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgba(246, 245, 244, 0.14);
+  border: 1px solid rgba(246, 245, 244, 0.26);
+  color: var(--color-bg);
+  font-size: 1.5rem;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.gallery-lightbox-nav:hover {
+  background: rgba(246, 245, 244, 0.26);
+}
+
+.gallery-lightbox-nav--prev {
+  left: 0.5rem;
+}
+
+.gallery-lightbox-nav--next {
+  right: 0.5rem;
+}
+
+.gallery-lightbox-caption {
+  text-align: center;
+  font-size: 0.88rem;
+  opacity: 0.78;
+  max-width: 68ch;
+  margin: 0 auto;
+}
+
+/* Post-Project Consultation Strip */
+.work-inquiry-band {
+  margin: calc(var(--pad) * 1.5) var(--pad) 0;
+  padding: clamp(1.5rem, 1.1rem + 1.5vw, 2.5rem);
+  border-top: 1px solid rgba(89, 64, 55, 0.18);
+  border-bottom: 1px solid rgba(89, 64, 55, 0.18);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+}
+
+.work-inquiry-copy {
+  max-width: 56ch;
+}
+
+.work-inquiry-title {
+  font-size: var(--font-350);
+  font-weight: 500;
+  margin-bottom: 0.35rem;
+}
+
+.work-inquiry-sub {
+  font-size: 0.95rem;
+  opacity: 0.72;
+  line-height: 1.45;
+}
+
+.work-inquiry-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.78rem 1.45rem;
+  border-radius: 999px;
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-size: 0.92rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: opacity 0.2s ease, transform 0.25s var(--expo-out);
+}
+
+.work-inquiry-btn:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
+}
+
+/* Booking Calendar Today Dot & WhatsApp Handoff */
+.calendar-day.is-today {
+  position: relative;
+}
+
+.calendar-day.is-today::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.booking-success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+.booking-whatsapp-btn {
+  text-decoration: none;
 }

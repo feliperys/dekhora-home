@@ -152,15 +152,21 @@ export default function ContactBooking({ dict, lang }: ContactBookingProps) {
           </div>
 
           <h2 className="booking-event-title">
-            <span className="booking-wave" aria-hidden="true">👋</span> {isEs ? "Intro call w/ Dekhora" : "Intro call w/ Dekhora"}
+            {isEs ? "Llamada de diagnóstico · Dekhora" : "Discovery call · Dekhora"}
           </h2>
 
           <div className="booking-partners-quote">
-            <p className="booking-quote-label">{isEs ? "From our partners:" : "From our partners:"}</p>
-            <p className="booking-quote-text">
-              &ldquo;{isEs ? "A super passionate team that truly understand us." : "A super passionate team that truly understand us."}&rdquo;
+            <p className="booking-quote-label">
+              {isEs ? "Nuestro enfoque:" : "Our approach:"}
             </p>
-            <span className="booking-quote-author">— Johnny Hyde, OH Architecture</span>
+            <p className="booking-quote-text">
+              &ldquo;
+              {isEs
+                ? "Cada proyecto parte de entender cómo vives el espacio, seleccionando maderas, piedras y luz pensadas para durar."
+                : "Every project begins by understanding how you live in the space, selecting timber, stone, and lighting built to endure."}
+              &rdquo;
+            </p>
+            <span className="booking-quote-author">— Dekhora Home Studio</span>
           </div>
 
           <div className="booking-meta">
@@ -176,7 +182,7 @@ export default function ContactBooking({ dict, lang }: ContactBookingProps) {
               <svg viewBox="0 0 24 24" fill="currentColor" className="booking-icon google-meet-icon">
                 <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z" />
               </svg>
-              <span>Google Meet</span>
+              <span>{t.platform}</span>
             </div>
 
             <div className="booking-meta-item">
@@ -185,7 +191,7 @@ export default function ContactBooking({ dict, lang }: ContactBookingProps) {
                 <line x1="2" y1="12" x2="22" y2="12" />
                 <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
               </svg>
-              <span>{t.timezone} <span className="caret">▾</span></span>
+              <span>{t.timezone}</span>
             </div>
           </div>
 
@@ -211,7 +217,7 @@ export default function ContactBooking({ dict, lang }: ContactBookingProps) {
                     <div className="calendar-nav-buttons">
                       <button
                         type="button"
-                        aria-label="Previous month"
+                        aria-label={isEs ? "Mes anterior" : "Previous month"}
                         disabled={currentMonthOffset <= 0}
                         onClick={() => setCurrentMonthOffset((p) => p - 1)}
                         className="calendar-nav-btn"
@@ -220,7 +226,7 @@ export default function ContactBooking({ dict, lang }: ContactBookingProps) {
                       </button>
                       <button
                         type="button"
-                        aria-label="Next month"
+                        aria-label={isEs ? "Mes siguiente" : "Next month"}
                         disabled={currentMonthOffset >= 3}
                         onClick={() => setCurrentMonthOffset((p) => p + 1)}
                         className="calendar-nav-btn"
@@ -250,6 +256,10 @@ export default function ContactBooking({ dict, lang }: ContactBookingProps) {
                       const available = isDayAvailable(day);
                       const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
                       const isSelected = selectedDate === dateStr;
+                      const isToday =
+                        year === today.getFullYear() &&
+                        month === today.getMonth() &&
+                        day === today.getDate();
 
                       return (
                         <button
@@ -257,7 +267,7 @@ export default function ContactBooking({ dict, lang }: ContactBookingProps) {
                           type="button"
                           disabled={!available}
                           onClick={() => handleSelectDay(day)}
-                          className={`calendar-day${available ? " available" : ""}${isSelected ? " selected" : ""}`}
+                          className={`calendar-day${available ? " available" : ""}${isSelected ? " selected" : ""}${isToday ? " is-today" : ""}`}
                         >
                           <span>{day}</span>
                         </button>
@@ -455,7 +465,7 @@ export default function ContactBooking({ dict, lang }: ContactBookingProps) {
               </div>
             )
           ) : (
-            /* Success confirmation screen */
+            /* Success confirmation screen with direct WhatsApp & Email handoff */
             <div className="booking-success-view">
               <div className="success-icon">✓</div>
               <h3 className="success-title">{t.successTitle}</h3>
@@ -463,13 +473,30 @@ export default function ContactBooking({ dict, lang }: ContactBookingProps) {
                 {selectedDate} · {selectedTime}
               </p>
               <p className="success-text">{t.successMessage}</p>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="booking-reset-btn"
-              >
-                {t.resetButton}
-              </button>
+              <div className="booking-success-actions">
+                <a
+                  href={`https://wa.me/573103287250?text=${encodeURIComponent(
+                    isEs
+                      ? `Hola Dekhora Home, soy ${formData.name}. Agendé una llamada de diagnóstico para el ${selectedDate} a las ${selectedTime} (${t.projectTypeOptions[formData.projectType as keyof typeof t.projectTypeOptions] ?? formData.projectType}). Mi correo es ${formData.email} y teléfono ${formData.phone}.`
+                      : `Hello Dekhora Home, I'm ${formData.name}. I booked a discovery call for ${selectedDate} at ${selectedTime} (${t.projectTypeOptions[formData.projectType as keyof typeof t.projectTypeOptions] ?? formData.projectType}). Email: ${formData.email}, Phone: ${formData.phone}.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="booking-submit-btn booking-whatsapp-btn"
+                >
+                  <span>
+                    {isEs ? "Confirmar por WhatsApp" : "Confirm via WhatsApp"}
+                  </span>
+                  <span className="submit-arrow" aria-hidden="true">↗</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="booking-reset-btn"
+                >
+                  {t.resetButton}
+                </button>
+              </div>
             </div>
           )}
         </div>

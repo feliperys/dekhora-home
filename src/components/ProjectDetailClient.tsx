@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import DuotoneImage from "@/components/DuotoneImage";
 import { GalleryBlock } from "@/data/projects";
 import { TranslationDictionary } from "@/data/translations";
@@ -62,15 +63,53 @@ export default function ProjectDetailClient({
   next,
   related,
 }: ProjectDetailClientProps) {
+  const pathname = usePathname() || "/es";
+  const lang = pathname.startsWith("/en") ? "en" : "es";
+  const isEs = lang === "es";
+
   const [expanded, setExpanded] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const bannerMediaRef = useRef<HTMLDivElement | null>(null);
   const bannerTitleRef = useRef<HTMLSpanElement | null>(null);
   const galleryImgRefs = useRef<(HTMLImageElement | null)[]>([]);
 
-  // Reset expanded state when navigating between pages
+  const flatGallery = useMemo(
+    () => (galleryRows ? galleryRows.flat() : []),
+    [galleryRows]
+  );
+
+  // Reset expanded & lightbox state when navigating between pages
   useEffect(() => {
     setExpanded(false);
+    setLightboxIndex(null);
   }, [pageKey]);
+
+  // Keyboard navigation & scroll lock when Gallery Lightbox is open
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setLightboxIndex(null);
+      } else if (e.key === "ArrowRight") {
+        setLightboxIndex((i) =>
+          i === null ? null : (i + 1) % flatGallery.length
+        );
+      } else if (e.key === "ArrowLeft") {
+        setLightboxIndex((i) =>
+          i === null ? null : (i - 1 + flatGallery.length) % flatGallery.length
+        );
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [lightboxIndex, flatGallery.length]);
 
   // Verified scroll parallax: 40% on hero media, 60% on hero title, 5% on gallery images
   useEffect(() => {
@@ -132,7 +171,7 @@ export default function ProjectDetailClient({
   const hasReadMore = paragraphs.length > 0;
 
   return (
-    <main>
+    <main id="main-content">
       <article className="work">
         <header className="banner">
           <div
@@ -213,8 +252,15 @@ export default function ProjectDetailClient({
                       data-columns={block.columns}
                       style={{ "--span": block.columns } as React.CSSProperties}
                     >
-                      <div
-                        className="media"
+                      <button
+                        type="button"
+                        className="media gallery-zoom-trigger"
+                        onClick={() => setLightboxIndex(refIndex)}
+                        aria-label={
+                          isEs
+                            ? `Ampliar fotografía: ${block.alt}`
+                            : `Expand photo: ${block.alt}`
+                        }
                         style={
                           { "--focus": block.focus || "center" } as React.CSSProperties
                         }
@@ -227,7 +273,10 @@ export default function ProjectDetailClient({
                           alt={block.alt}
                           data-scroll-parallax="5%"
                         />
-                      </div>
+                        <span className="gallery-zoom-hint" aria-hidden="true">
+                          +
+                        </span>
+                      </button>
                     </div>
                   );
                 })}
@@ -243,7 +292,96 @@ export default function ProjectDetailClient({
             </p>
           </footer>
         )}
+
+        <section className="work-inquiry-band" aria-label={isEs ? "Asesoría de proyecto" : "Project inquiry"}>
+          <div className="work-inquiry-copy">
+            <p className="work-inquiry-title">
+              {isEs
+                ? "¿Te imaginas un espacio a medida con esta materialidad?"
+                : "Envisioning a bespoke space with this materiality?"}
+            </p>
+            <p className="work-inquiry-sub">
+              {isEs
+                ? "Diseñamos y fabricamos arquitectura interior en Colombia. Agenda una llamada inicial de 30 minutos."
+                : "We design and craft bespoke interior architecture in Colombia. Book a 30-minute discovery call."}
+            </p>
+          </div>
+          <Link href={`/${lang}/contact`} className="work-inquiry-btn">
+            {isEs ? "Agendar asesoría" : "Book a consultation"}
+          </Link>
+        </section>
       </article>
+
+      {lightboxIndex !== null && flatGallery[lightboxIndex] && (
+        <div
+          className="gallery-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={flatGallery[lightboxIndex].alt}
+          onClick={() => setLightboxIndex(null)}
+        >
+          <div
+            className="gallery-lightbox-inner"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="gallery-lightbox-bar">
+              <span className="gallery-lightbox-counter">
+                {String(lightboxIndex + 1).padStart(2, "0")} /{" "}
+                {String(flatGallery.length).padStart(2, "0")}
+              </span>
+              <button
+                type="button"
+                className="gallery-lightbox-close"
+                onClick={() => setLightboxIndex(null)}
+                aria-label={isEs ? "Cerrar vista ampliada" : "Close lightbox"}
+              >
+                {isEs ? "Cerrar" : "Close"} ✕
+              </button>
+            </div>
+
+            <div className="gallery-lightbox-stage">
+              {flatGallery.length > 1 && (
+                <button
+                  type="button"
+                  className="gallery-lightbox-nav gallery-lightbox-nav--prev"
+                  onClick={() =>
+                    setLightboxIndex(
+                      (lightboxIndex - 1 + flatGallery.length) %
+                        flatGallery.length
+                    )
+                  }
+                  aria-label={isEs ? "Fotografía anterior" : "Previous photo"}
+                >
+                  ‹
+                </button>
+              )}
+
+              <img
+                src={flatGallery[lightboxIndex].src}
+                alt={flatGallery[lightboxIndex].alt}
+                className="gallery-lightbox-img"
+              />
+
+              {flatGallery.length > 1 && (
+                <button
+                  type="button"
+                  className="gallery-lightbox-nav gallery-lightbox-nav--next"
+                  onClick={() =>
+                    setLightboxIndex((lightboxIndex + 1) % flatGallery.length)
+                  }
+                  aria-label={isEs ? "Siguiente fotografía" : "Next photo"}
+                >
+                  ›
+                </button>
+              )}
+            </div>
+
+            <p className="gallery-lightbox-caption">
+              {flatGallery[lightboxIndex].alt}
+            </p>
+          </div>
+        </div>
+      )}
 
       <nav className="work-related" aria-label={relatedHeading}>
         <div className="work-related-header">
